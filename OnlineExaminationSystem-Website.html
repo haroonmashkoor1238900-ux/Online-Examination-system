@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Online Examination System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAE6DA;
+    --paper-card:#F5F2E8;
+    --paper-line: rgba(27,42,74,0.10);
+    --ink:#1B2A4A;
+    --ink-soft:#435374;
+    --ink-faint:#7c88a3;
+    --graphite:#55534C;
+    --stamp:#B23A2E;
+    --stamp-soft:#e7cfc9;
+    --gold:#C9A227;
+    --gold-soft:#f1e3b8;
+    --danger:#B23A2E;
+    --ok:#2f5233;
+    --radius:10px;
+    --shadow-card: 0 1px 0 rgba(27,42,74,0.06), 0 6px 16px rgba(27,42,74,0.06);
+  }
+
+  *{ box-sizing:border-box; }
+
+  #exam-root{
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 34px;
+    padding: 28px 20px 40px;
+    border-radius: 14px;
+    max-width: 100%;
+  }
+
+  #exam-root .display{ font-family:'Lora', serif; }
+  #exam-root .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  #exam-root .letterhead{
+    text-align:center;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--ink);
+    position:relative;
+  }
+  #exam-root .letterhead h1{
+    font-family:'Lora', serif;
+    font-weight:600;
+    font-size: 26px;
+    letter-spacing: 0.5px;
+    margin: 0 0 4px;
+  }
+  #exam-root .letterhead p{
+    margin:0;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+  }
+
+  #exam-root .tabbar{
+    display:flex;
+    justify-content:center;
+    gap:0;
+    margin-bottom: 22px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    overflow:hidden;
+    max-width: 320px;
+    margin-left:auto;
+    margin-right:auto;
+    background: var(--paper-card);
+  }
+  #exam-root .tabbar button{
+    flex:1;
+    border:none;
+    background:transparent;
+    padding: 9px 18px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--ink-soft);
+    cursor:pointer;
+    letter-spacing:0.3px;
+  }
+  #exam-root .tabbar button.active{
+    background:var(--ink);
+    color:var(--paper-card);
+  }
+
+  #exam-root .card{
+    background:var(--paper-card);
+    border:1px solid var(--paper-line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+
+  #exam-root .field{ margin-bottom:14px; }
+  #exam-root .field label{
+    display:block;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+    letter-spacing:0.3px;
+  }
+  #exam-root input[type=text],
+  #exam-root input[type=number],
+  #exam-root input[type=password],
+  #exam-root textarea,
+  #exam-root select{
+    width:100%;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14.5px;
+    padding: 9px 11px;
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+  }
+  #exam-root textarea{ resize:vertical; min-height:60px; }
+  #exam-root input:focus, #exam-root textarea:focus, #exam-root select:focus{
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(27,42,74,0.12);
+  }
+
+  #exam-root .btn{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14px;
+    font-weight:500;
+    padding: 10px 20px;
+    border-radius: 7px;
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper-card);
+    cursor:pointer;
+    letter-spacing:0.2px;
+  }
+  #exam-root .btn:hover{ background:#25375e; }
+  #exam-root .btn:active{ transform: scale(0.98); }
+  #exam-root .btn.secondary{
+    background: transparent;
+    color: var(--ink);
+  }
+  #exam-root .btn.secondary:hover{ background: rgba(27,42,74,0.06); }
+  #exam-root .btn.danger{
+    background: transparent;
+    color: var(--stamp);
+    border-color: var(--stamp);
+  }
+  #exam-root .btn.danger:hover{ background: rgba(178,58,46,0.08); }
+  #exam-root .btn:disabled{ opacity:0.45; cursor:not-allowed; }
+
+  #exam-root .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+
+  #exam-root .hint{ font-size:12.5px; color:var(--ink-faint); margin-top:4px; }
+
+  #exam-root .index-card{
+    background: var(--paper-card);
+    border:1px solid var(--paper-line);
+    border-left: 4px solid var(--ink);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+  #exam-root .index-card .q-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+  #exam-root .index-card .q-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  #exam-root .index-card .q-text{ font-weight:500; margin: 4px 0 8px; }
+  #exam-root .index-card .opts{ font-size:13px; color:var(--graphite); line-height:1.7; }
+  #exam-root .index-card .opts b{ color:var(--ink); }
+
+  #exam-root .timer{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:20px;
+    font-weight:500;
+    background: var(--ink);
+    color: var(--paper-card);
+    padding: 6px 14px;
+    border-radius: 999px;
+    letter-spacing:1px;
+  }
+  #exam-root .timer.tick .colon{ animation: blink 1s steps(1) infinite; }
+  @media (prefers-reduced-motion: reduce){
+    #exam-root .timer.tick .colon{ animation: none; }
+  }
+  @keyframes blink{ 50%{ opacity:0.25; } }
+
+  #exam-root .exam-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom: 14px;
+  }
+
+  #exam-root .progress-strip{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-bottom: 18px;
+  }
+  #exam-root .progress-strip button{
+    width: 28px; height:28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink-faint);
+    background: #fff;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  #exam-root .progress-strip button.answered{
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color:var(--ink);
+  }
+  #exam-root .progress-strip button.current{
+    border-color: var(--ink);
+    border-width:2px;
+    background: var(--ink);
+    color: var(--paper-card);
+  }
+
+  #exam-root .bubble-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding: 10px 4px;
+    border-bottom: 1px dashed var(--paper-line);
+  }
+  #exam-root .bubble-row:last-child{ border-bottom:none; }
+  #exam-root .bubble{
+    width:34px; height:34px;
+    border-radius:50%;
+    border: 2px solid var(--ink);
+    background:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ink);
+    cursor:pointer;
+    flex-shrink:0;
+    transition: transform 0.12s ease;
+  }
+  #exam-root .bubble:hover{ transform: scale(1.05); }
+  #exam-root .bubble.filled{
+    background:var(--ink);
+    color:var(--paper-card);
+  }
+  #exam-root .bubble-label{ font-size:14.5px; color:var(--graphite); }
+
+  #exam-root .stamp-wrap{
+    display:flex;
+    justify-content:center;
+    padding: 18px 0 6px;
+  }
+  #exam-root .stamp{
+    width:132px; height:132px;
+    border-radius:50%;
+    border: 4px double var(--stamp);
+    color:var(--stamp);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    transform: rotate(-8deg);
+    font-family:'Lora', serif;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    #exam-root .stamp{ animation: stampin 0.35s ease-out; }
+  }
+  @keyframes stampin{
+    0%{ transform: rotate(-8deg) scale(1.5); opacity:0; }
+    100%{ transform: rotate(-8deg) scale(1); opacity:1; }
+  }
+  #exam-root .stamp .grade{ font-size:40px; font-weight:600; line-height:1; }
+  #exam-root .stamp .verdict{ font-size:11px; letter-spacing:2px; margin-top:4px; text-transform:uppercase; }
+
+  #exam-root table.data{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  #exam-root table.data th{
+    text-align:left;
+    font-size:11.5px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding: 6px 8px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  #exam-root table.data td{
+    padding:7px 8px;
+    border-bottom: 1px solid var(--paper-line);
+  }
+  #exam-root table.data tr:hover td{ background: rgba(27,42,74,0.03); }
+
+  #exam-root .empty{
+    text-align:center;
+    padding: 30px 10px;
+    color: var(--ink-soft);
+  }
+  #exam-root .empty i{ font-style:normal; font-size:13px; }
+
+  #exam-root .admin-subtabs{
+    display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;
+  }
+  #exam-root .admin-subtabs button{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:13px;
+    padding:7px 14px;
+    border-radius:999px;
+    border:1.5px solid var(--ink-faint);
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  #exam-root .admin-subtabs button.active{
+    border-color:var(--ink);
+    background:var(--ink);
+    color:var(--paper-card);
+  }
+
+  #exam-root .row-between{
+    display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+
+  #exam-root .badge{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:999px;
+    background: var(--gold-soft);
+    color:#5c4a0e;
+    border:1px solid var(--gold);
+  }
+
+  #exam-root .loading{
+    text-align:center;
+    padding:40px 0;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+
+  #exam-root .grid2{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+  }
+  @media (max-width: 520px){
+    #exam-root .grid2{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="exam-root">
+  <div class="loading" id="loading-msg">Opening the exam hall…</div>
+</div>
+
+<script>
+(function(){
+
+var ROOT = document.getElementById('exam-root');
+
+var state = {
+  loaded: false,
+  tab: 'student',
+  adminAuthed: false,
+  adminSubtab: 'questions',
+  questions: [],
+  results: [],
+  settings: { title: 'General Knowledge Test', durationMinutes: 20 },
+  student: {
+    stage: 'entry',
+    name: '',
+    roll: '',
+    index: 0,
+    answers: {},
+    timeLeft: 0,
+    timerId: null,
+    lastResult: null
+  },
+  editingQuestionId: null
+};
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+    .replaceAll('"','&quot;');
+}
+
+function uid(){
+  return 'q_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+}
+
+async function storageGet(key, shared){
+  try{
+    var r = await window.storage.get(key, shared);
+    return r ? r.value : null;
+  }catch(e){
+    return null;
+  }
+}
+async function storageSet(key, value, shared){
+  try{
+    await window.storage.set(key, value, shared);
+    return true;
+  }catch(e){
+    console.error('storage set failed', key, e);
+    return false;
+  }
+}
+
+async function loadAll(){
+  var q = await storageGet('exam:questions', true);
+  var r = await storageGet('exam:results', true);
+  var s = await storageGet('exam:settings', true);
+
+  state.questions = q ? JSON.parse(q) : [];
+  state.results = r ? JSON.parse(r) : [];
+  state.settings = s ? JSON.parse(s) : state.settings;
+
+  state.loaded = true;
+  render();
+}
+
+async function saveQuestions(){
+  await storageSet('exam:questions', JSON.stringify(state.questions), true);
+}
+async function saveResults(){
+  await storageSet('exam:results', JSON.stringify(state.results), true);
+}
+async function saveSettings(){
+  await storageSet('exam:settings', JSON.stringify(state.settings), true);
+}
+
+function fmtTime(sec){
+  var m = Math.floor(sec/60);
+  var s = sec % 60;
+  return (m<10?'0':'')+m+'<span class="colon">:</span>'+(s<10?'0':'')+s;
+}
+
+function gradeFor(pct){
+  if(pct >= 90) return 'A+';
+  if(pct >= 80) return 'A';
+  if(pct >= 70) return 'B';
+  if(pct >= 60) return 'C';
+  if(pct >= 50) return 'D';
+  return 'F';
+}
+
+function render(){
+  if(!state.loaded){
+    ROOT.innerHTML = '<div class="loading">Opening the exam hall…</div>';
+    return;
+  }
+
+  var html = '';
+  html += '<div class="letterhead display">';
+  html += '<h1>Online Examination System</h1>';
+  html += '<p>' + esc(state.settings.title) + '</p>';
+  html += '</div>';
+
+  html += '<div class="tabbar">';
+  html += '<button data-tab="student" class="'+(state.tab==='student'?'active':'')+'">Student</button>';
+  html += '<button data-tab="admin" class="'+(state.tab==='admin'?'active':'')+'">Admin</button>';
+  html += '</div>';
+
+  if(state.tab === 'student'){
+    html += renderStudent();
+  } else {
+    html += renderAdmin();
+  }
+
+  ROOT.innerHTML = html;
+}
+
+function renderStudent(){
+  var st = state.student;
+
+  if(st.stage === 'entry'){
+    var out = '<div class="card">';
+    if(state.questions.length === 0){
+      out += '<div class="empty"><i>No questions in the bank yet. Ask your teacher to add questions from the Admin tab before the exam begins.</i></div>';
+    } else {
+      out += '<div class="field"><label>Full name</label><input type="text" id="in-name" placeholder="e.g. Ayesha Khan" value="'+esc(st.name)+'"/></div>';
+      out += '<div class="field"><label>Roll number</label><input type="text" id="in-roll" placeholder="e.g. 21-CS-045" value="'+esc(st.roll)+'"/></div>';
+      out += '<p class="hint">'+state.questions.length+' question(s) &middot; '+state.settings.durationMinutes+' minute(s) &middot; total '+totalMarks()+' marks</p>';
+      out += '<div class="btn-row" style="margin-top:12px;"><button class="btn" id="btn-begin">Begin exam</button></div>';
+    }
+    out += '</div>';
+    return out;
+  }
+
+  if(st.stage === 'taking'){
+    var i = st.index;
+    var q = state.questions[i];
+    var answeredCount = Object.keys(st.answers).length;
+
+    var out = '<div class="card">';
+    out += '<div class="exam-head">';
+    out += '<div><span class="badge">'+esc(st.name)+' &middot; Roll '+esc(st.roll)+'</span></div>';
+    out += '<div class="timer mono tick">'+fmtTime(st.timeLeft)+'</div>';
+    out += '</div>';
+
+    out += '<div class="progress-strip">';
+    for(var k=0;k<state.questions.length;k++){
+      var cls = k===i ? 'current' : (st.answers[state.questions[k].id] ? 'answered' : '');
+      out += '<button data-jump="'+k+'" class="'+cls+'">'+(k+1)+'</button>';
+    }
+    out += '</div>';
+
+    out += '<div class="q-num mono">Question '+(i+1)+' of '+state.questions.length+' &middot; '+q.marks+' mark(s)</div>';
+    out += '<div class="q-text" style="font-size:17px; margin:8px 0 16px; font-weight:500;">'+esc(q.text)+'</div>';
+
+    ['A','B','C','D'].forEach(function(letter){
+      var optText = q.options[letter];
+      var checked = st.answers[q.id] === letter;
+      out += '<div class="bubble-row">';
+      out += '<button class="bubble '+(checked?'filled':'')+'" data-answer="'+letter+'" data-qid="'+q.id+'">'+letter+'</button>';
+      out += '<div class="bubble-label">'+esc(optText)+'</div>';
+      out += '</div>';
+    });
+
+    out += '<div class="btn-row" style="margin-top:18px;">';
+    out += '<button class="btn secondary" id="btn-prev" '+(i===0?'disabled':'')+'>Previous</button>';
+    if(i < state.questions.length - 1){
+      out += '<button class="btn secondary" id="btn-next">Next</button>';
+    }
+    out += '<button class="btn" id="btn-submit" style="margin-left:auto;">Submit exam</button>';
+    out += '</div>';
+    out += '<p class="hint">Answered '+answeredCount+' of '+state.questions.length+'.</p>';
+    out += '</div>';
+    return out;
+  }
+
+  if(st.stage === 'result'){
+    var res = st.lastResult;
+    var out = '<div class="card">';
+    out += '<div class="stamp-wrap"><div class="stamp"><div class="grade">'+res.grade+'</div><div class="verdict">'+(res.grade==='F'?'Not cleared':'Cleared')+'</div></div></div>';
+    out += '<div style="text-align:center; margin-bottom:6px;">';
+    out += '<div style="font-size:15px; font-weight:500;">'+esc(res.name)+' &middot; Roll '+esc(res.roll)+'</div>';
+    out += '<div class="mono" style="font-size:22px; margin:8px 0;">'+res.obtained+' / '+res.total+'</div>';
+    out += '<div style="color:var(--ink-soft); font-size:13.5px;">'+res.pct.toFixed(1)+'% overall</div>';
+    out += '</div>';
+    out += '<div class="btn-row" style="justify-content:center; margin-top:16px;"><button class="btn secondary" id="btn-retake">Take another exam</button></div>';
+    out += '</div>';
+    return out;
+  }
+}
+
+function totalMarks(){
+  return state.questions.reduce(function(a,q){ return a + Number(q.marks || 0); }, 0);
+}
+
+function renderAdmin(){
+  if(!state.adminAuthed){
+    var out = '<div class="card">';
+    out += '<div class="field"><label>Admin PIN</label><input type="password" id="in-pin" placeholder="Default PIN: 1234"/></div>';
+    out += '<div class="btn-row"><button class="btn" id="btn-admin-login">Enter admin office</button></div>';
+    out += '<p class="hint">Set by whoever configured this exam. If it has not been changed, try 1234.</p>';
+    out += '</div>';
+    return out;
+  }
+
+  var out = '<div class="admin-subtabs">';
+  ['questions','settings','results'].forEach(function(t){
+    out += '<button data-subtab="'+t+'" class="'+(state.adminSubtab===t?'active':'')+'">'+t.charAt(0).toUpperCase()+t.slice(1)+'</button>';
+  });
+  out += '<button data-action="admin-logout" style="margin-left:auto;">Log out</button>';
+  out += '</div>';
+
+  if(state.adminSubtab === 'questions') out += renderAdminQuestions();
+  if(state.adminSubtab === 'settings') out += renderAdminSettings();
+  if(state.adminSubtab === 'results') out += renderAdminResults();
+
+  return out;
+}
+
+function renderAdminQuestions(){
+  var editing = state.editingQuestionId ? state.questions.find(function(q){ return q.id === state.editingQuestionId; }) : null;
+
+  var out = '<div class="card">';
+  out += '<div class="row-between" style="margin-bottom:10px;"><strong>'+(editing?'Edit question':'Add a question')+'</strong>' + (editing ? '<button class="btn secondary" data-action="cancel-edit" style="padding:4px 10px; font-size:12.5px;">Cancel</button>' : '') + '</div>';
+  out += '<div class="field"><label>Question text</label><textarea id="qf-text">'+esc(editing?editing.text:'')+'</textarea></div>';
+  out += '<div class="grid2">';
+  ['A','B','C','D'].forEach(function(letter){
+    out += '<div class="field"><label>Option '+letter+'</label><input type="text" id="qf-opt-'+letter+'" value="'+esc(editing?editing.options[letter]:'')+'"/></div>';
+  });
+  out += '</div>';
+  out += '<div class="grid2">';
+  out += '<div class="field"><label>Correct option</label><select id="qf-correct">';
+  ['A','B','C','D'].forEach(function(letter){
+    out += '<option value="'+letter+'" '+(editing && editing.correct===letter ? 'selected':'')+'>'+letter+'</option>';
+  });
+  out += '</select></div>';
+  out += '<div class="field"><label>Marks</label><input type="number" id="qf-marks" min="1" value="'+(editing?editing.marks:1)+'"/></div>';
+  out += '</div>';
+  out += '<div class="btn-row"><button class="btn" data-action="save-question">'+(editing?'Save changes':'Add question')+'</button></div>';
+  out += '</div>';
+
+  out += '<div class="row-between" style="margin: 4px 2px 10px;"><strong>Question bank</strong><span class="badge">'+state.questions.length+' total &middot; '+totalMarks()+' marks</span></div>';
+
+  if(state.questions.length === 0){
+    out += '<div class="card"><div class="empty"><i>No questions yet. Add the first one above.</i></div></div>';
+  } else {
+    state.questions.forEach(function(q, idx){
+      out += '<div class="index-card">';
+      out += '<div class="q-top"><span class="q-num">Q'+(idx+1)+' &middot; '+q.marks+' mark(s)</span>';
+      out += '<div class="btn-row"><button class="btn secondary" data-action="edit-question" data-id="'+q.id+'" style="padding:4px 10px; font-size:12.5px;">Edit</button>';
+      out += '<button class="btn danger" data-action="delete-question" data-id="'+q.id+'" style="padding:4px 10px; font-size:12.5px;">Delete</button></div></div>';
+      out += '<div class="q-text">'+esc(q.text)+'</div>';
+      out += '<div class="opts">';
+      ['A','B','C','D'].forEach(function(letter){
+        out += (letter===q.correct ? '<b>' : '') + letter + '. ' + esc(q.options[letter]) + (letter===q.correct ? ' (correct)</b>' : '') + '<br/>';
+      });
+      out += '</div></div>';
+    });
+  }
+
+  return out;
+}
+
+function renderAdminSettings(){
+  var out = '<div class="card">';
+  out += '<div class="field"><label>Exam title</label><input type="text" id="set-title" value="'+esc(state.settings.title)+'"/></div>';
+  out += '<div class="field"><label>Duration (minutes)</label><input type="number" id="set-duration" min="1" value="'+state.settings.durationMinutes+'"/></div>';
+  out += '<div class="btn-row"><button class="btn" data-action="save-settings">Save settings</button></div>';
+  out += '</div>';
+  return out;
+}
+
+function renderAdminResults(){
+  var out = '<div class="row-between" style="margin: 4px 2px 10px;"><strong>Results</strong>';
+  out += '<button class="btn danger" data-action="clear-results" style="padding:4px 10px; font-size:12.5px;">Clear all</button></div>';
+
+  if(state.results.length === 0){
+    out += '<div class="card"><div class="empty"><i>No student has taken the exam yet.</i></div></div>';
+    return out;
+  }
+
+  out += '<div class="card" style="overflow-x:auto;"><table class="data">';
+  out += '<tr><th>Name</th><th>Roll</th><th>Marks</th><th>%</th><th>Grade</th><th>Date</th><th></th></tr>';
+  state.results.slice().reverse().forEach(function(r, ridx){
+    var realIdx = state.results.length - 1 - ridx;
+    out += '<tr><td>'+esc(r.name)+'</td><td>'+esc(r.roll)+'</td><td class="mono">'+r.obtained+'/'+r.total+'</td><td class="mono">'+r.pct.toFixed(1)+'</td><td>'+r.grade+'</td><td class="mono">'+new Date(r.timestamp).toLocaleDateString()+'</td>';
+    out += '<td><button class="btn secondary" data-action="delete-result" data-idx="'+realIdx+'" style="padding:3px 8px; font-size:12px;">Remove</button></td></tr>';
+  });
+  out += '</table></div>';
+  return out;
+}
+
+function stopTimer(){
+  if(state.student.timerId){
+    clearInterval(state.student.timerId);
+    state.student.timerId = null;
+  }
+}
+
+function startTimer(){
+  stopTimer();
+  state.student.timerId = setInterval(function(){
+    state.student.timeLeft--;
+    if(state.student.timeLeft <= 0){
+      state.student.timeLeft = 0;
+      stopTimer();
+      submitExam();
+      return;
+    }
+    var timerEl = ROOT.querySelector('.timer');
+    if(timerEl) timerEl.innerHTML = fmtTime(state.student.timeLeft);
+  }, 1000);
+}
+
+async function submitExam(){
+  stopTimer();
+  var obtained = 0;
+  state.questions.forEach(function(q){
+    if(state.student.answers[q.id] === q.correct){
+      obtained += Number(q.marks || 0);
+    }
+  });
+  var total = totalMarks();
+  var pct = total > 0 ? (obtained/total*100) : 0;
+
+  var result = {
+    name: state.student.name,
+    roll: state.student.roll,
+    obtained: obtained,
+    total: total,
+    pct: pct,
+    grade: gradeFor(pct),
+    timestamp: Date.now()
+  };
+
+  state.results.push(result);
+  await saveResults();
+
+  state.student.stage = 'result';
+  state.student.lastResult = result;
+  render();
+}
+
+ROOT.addEventListener('click', async function(e){
+  var t = e.target;
+
+  var tabBtn = t.closest('[data-tab]');
+  if(tabBtn){
+    state.tab = tabBtn.getAttribute('data-tab');
+    render();
+    return;
+  }
+
+  var subtabBtn = t.closest('[data-subtab]');
+  if(subtabBtn){
+    state.adminSubtab = subtabBtn.getAttribute('data-subtab');
+    render();
+    return;
+  }
+
+  if(t.id === 'btn-admin-login' || t.closest('#btn-admin-login')){
+    var pin = ROOT.querySelector('#in-pin').value.trim();
+    var realPin = state.settings.adminPin || '1234';
+    if(pin === realPin){
+      state.adminAuthed = true;
+      render();
+    } else {
+      alert('Incorrect PIN.');
+    }
+    return;
+  }
+
+  if(t.closest('[data-action="admin-logout"]')){
+    state.adminAuthed = false;
+    state.adminSubtab = 'questions';
+    state.editingQuestionId = null;
+    render();
+    return;
+  }
+
+  if(t.closest('[data-action="save-question"]')){
+    var text = ROOT.querySelector('#qf-text').value.trim();
+    var optA = ROOT.querySelector('#qf-opt-A').value.trim();
+    var optB = ROOT.querySelector('#qf-opt-B').value.trim();
+    var optC = ROOT.querySelector('#qf-opt-C').value.trim();
+    var optD = ROOT.querySelector('#qf-opt-D').value.trim();
+    var correct = ROOT.querySelector('#qf-correct').value;
+    var marks = parseInt(ROOT.querySelector('#qf-marks').value, 10) || 1;
+
+    if(!text || !optA || !optB || !optC || !optD){
+      alert('Please fill in the question and all four options.');
+      return;
+    }
+
+    if(state.editingQuestionId){
+      var q = state.questions.find(function(q){ return q.id === state.editingQuestionId; });
+      q.text = text;
+      q.options = { A: optA, B: optB, C: optC, D: optD };
+      q.correct = correct;
+      q.marks = marks;
+      state.editingQuestionId = null;
+    } else {
+      state.questions.push({
+        id: uid(),
+        text: text,
+        options: { A: optA, B: optB, C: optC, D: optD },
+        correct: correct,
+        marks: marks
+      });
+    }
+    await saveQuestions();
+    render();
+    return;
+  }
+
+  if(t.closest('[data-action="cancel-edit"]')){
+    state.editingQuestionId = null;
+    render();
+    return;
+  }
+
+  var editBtn = t.closest('[data-action="edit-question"]');
+  if(editBtn){
+    state.editingQuestionId = editBtn.getAttribute('data-id');
+    render();
+    window.scrollTo(0,0);
+    return;
+  }
+
+  var delBtn = t.closest('[data-action="delete-question"]');
+  if(delBtn){
+    var id = delBtn.getAttribute('data-id');
+    if(confirm('Delete this question?')){
+      state.questions = state.questions.filter(function(q){ return q.id !== id; });
+      await saveQuestions();
+      render();
+    }
+    return;
+  }
+
+  if(t.closest('[data-action="save-settings"]')){
+    var title = ROOT.querySelector('#set-title').value.trim() || 'Untitled Exam';
+    var dur = parseInt(ROOT.querySelector('#set-duration').value, 10) || 20;
+    state.settings.title = title;
+    state.settings.durationMinutes = dur;
+    await saveSettings();
+    render();
+    return;
+  }
+
+  var delResBtn = t.closest('[data-action="delete-result"]');
+  if(delResBtn){
+    var idx = parseInt(delResBtn.getAttribute('data-idx'), 10);
+    state.results.splice(idx, 1);
+    await saveResults();
+    render();
+    return;
+  }
+
+  if(t.closest('[data-action="clear-results"]')){
+    if(confirm('Remove all student results? This cannot be undone.')){
+      state.results = [];
+      await saveResults();
+      render();
+    }
+    return;
+  }
+
+  if(t.id === 'btn-begin' || t.closest('#btn-begin')){
+    var name = ROOT.querySelector('#in-name').value.trim();
+    var roll = ROOT.querySelector('#in-roll').value.trim();
+    if(!name || !roll){
+      alert('Please enter your name and roll number.');
+      return;
+    }
+    state.student.name = name;
+    state.student.roll = roll;
+    state.student.stage = 'taking';
+    state.student.index = 0;
+    state.student.answers = {};
+    state.student.timeLeft = state.settings.durationMinutes * 60;
+    render();
+    startTimer();
+    return;
+  }
+
+  var answerBtn = t.closest('[data-answer]');
+  if(answerBtn){
+    var qid = answerBtn.getAttribute('data-qid');
+    var letter = answerBtn.getAttribute('data-answer');
+    state.student.answers[qid] = letter;
+    render();
+    return;
+  }
+
+  var jumpBtn = t.closest('[data-jump]');
+  if(jumpBtn){
+    state.student.index = parseInt(jumpBtn.getAttribute('data-jump'), 10);
+    render();
+    return;
+  }
+
+  if(t.id === 'btn-next' || t.closest('#btn-next')){
+    state.student.index = Math.min(state.questions.length - 1, state.student.index + 1);
+    render();
+    return;
+  }
+  if(t.id === 'btn-prev' || t.closest('#btn-prev')){
+    state.student.index = Math.max(0, state.student.index - 1);
+    render();
+    return;
+  }
+
+  if(t.id === 'btn-submit' || t.closest('#btn-submit')){
+    if(confirm('Submit your exam now? You will not be able to change your answers.')){
+      await submitExam();
+    }
+    return;
+  }
+
+  if(t.id === 'btn-retake' || t.closest('#btn-retake')){
+    state.student.stage = 'entry';
+    state.student.name = '';
+    state.student.roll = '';
+    state.student.answers = {};
+    state.student.lastResult = null;
+    render();
+    return;
+  }
+});
+
+loadAll();
+
+})();
+</script>
+</body>
+</html>
